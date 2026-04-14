@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diah's Life OS - Jadwal & Keuangan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font kekinian: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons untuk icon estetik -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            /* Animated Soft Pastel Gradient Background */
+            background: linear-gradient(-45deg, #ffe5ec, #e0c3fc, #d5f4e6, #fdf4c8);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #334155;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glassmorphism Card Style */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        /* Custom Scrollbar for aesthetic */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(200, 200, 200, 0.5);
+            border-radius: 10px;
+        }
+
+        /* Hide number input arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+    </style>
+</head>
+<body class="pb-24">
+
+    <!-- Main Mobile Container -->
+    <main class="max-w-md mx-auto min-h-screen relative p-5 flex flex-col gap-5">
+        
+        <!-- Header Section -->
+        <header class="flex justify-between items-center mt-4">
+            <div>
+                <p class="text-sm font-medium text-slate-500 mb-1" id="current-date">Hari ini</p>
+                <h1 class="text-3xl font-bold text-slate-800 tracking-tight">Holla, Diah! ✨</h1>
+            </div>
+            <div class="h-12 w-12 rounded-full glass-card flex items-center justify-center text-2xl shadow-sm">
+                🌸
+            </div>
+        </header>
+
+        <!-- Section 1: Financial Overview (Dompet Diah) -->
+        <section class="glass-card rounded-3xl p-6 relative overflow-hidden">
+            <!-- Decorative blur blob -->
+            <div class="absolute -right-10 -top-10 w-32 h-32 bg-pink-200 rounded-full mix-blend-multiply filter blur-2xl opacity-70"></div>
+            
+            <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2">Sisa Uang Jajan</h2>
+            <div class="text-4xl font-bold text-slate-800 mb-6" id="total-balance">Rp 0</div>
+            
+            <div class="flex gap-3 relative z-10">
+                <button onclick="openModal('expense')" class="flex-1 bg-white/80 hover:bg-white text-slate-700 py-3 rounded-2xl font-medium transition-all shadow-sm flex items-center justify-center gap-2">
+                    <i class="ph ph-trend-down text-red-500 text-lg"></i> Keluar
+                </button>
+                <button onclick="openModal('income')" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white py-3 rounded-2xl font-medium transition-all shadow-sm flex items-center justify-center gap-2">
+                    <i class="ph ph-trend-up text-green-400 text-lg"></i> Masuk
+                </button>
+            </div>
+        </section>
+
+        <!-- Section 2: Savings Goal (Manifestation) -->
+        <section class="glass-card rounded-3xl p-6">
+            <div class="flex justify-between items-end mb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i class="ph-fill ph-target text-pink-500"></i> Goals Nabung
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1" id="goal-name">Beli Skincare Impian</p>
+                </div>
+                <button onclick="openModal('goal')" class="text-pink-500 hover:text-pink-600 p-2 bg-pink-50 rounded-xl transition">
+                    <i class="ph ph-pencil-simple text-lg"></i>
+                </button>
+            </div>
+            
+            <div class="relative w-full h-4 bg-slate-100 rounded-full overflow-hidden mb-2 shadow-inner">
+                <div id="goal-progress" class="absolute top-0 left-0 h-full bg-gradient-to-r from-pink-300 to-purple-400 transition-all duration-1000 ease-out" style="width: 0%;"></div>
+            </div>
+            
+            <div class="flex justify-between text-xs font-medium text-slate-500">
+                <span id="goal-current">Rp 0</span>
+                <span id="goal-target">Rp 0</span>
+            </div>
+        </section>
+
+        <!-- Section 3: Daily Quests (Jadwal/To-Do) -->
+        <section class="glass-card rounded-3xl p-6">
+            <div class="flex justify-between items-center mb-5">
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i class="ph-fill ph-check-circle text-teal-500"></i> Daily Quests
+                </h2>
+                <span class="text-xs font-bold bg-teal-100 text-teal-700 px-3 py-1 rounded-full" id="task-counter">0/0 Selesai</span>
+            </div>
+
+            <form id="task-form" class="flex gap-2 mb-4">
+                <input type="text" id="new-task" placeholder="Mau ngapain hari ini?" class="flex-1 bg-white/60 border border-white focus:outline-none focus:ring-2 focus:ring-teal-300 rounded-xl px-4 py-2.5 text-sm transition-all placeholder-slate-400" required>
+                <button type="submit" class="bg-teal-400 hover:bg-teal-500 text-white w-11 h-11 rounded-xl flex items-center justify-center transition-all shadow-sm">
+                    <i class="ph ph-plus text-xl"></i>
+                </button>
+            </form>
+
+            <ul id="task-list" class="space-y-3 max-h-48 overflow-y-auto pr-2">
+                <!-- Tasks will be injected here via JS -->
+            </ul>
+        </section>
+
+        <!-- Section 4: Transaction History -->
+        <section class="glass-card rounded-3xl p-6 mb-10">
+            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2 mb-4">
+                <i class="ph-fill ph-receipt text-purple-500"></i> Jejak Uang
+            </h2>
+            <div id="transaction-list" class="space-y-4 max-h-60 overflow-y-auto pr-2">
+                <!-- Transactions will be injected here via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modals Overlay -->
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity flex items-end sm:items-center justify-center">
+        
+        <!-- Transaction Modal -->
+        <div id="transaction-modal" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 transform translate-y-full transition-transform duration-300 hidden">
+            <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-6 sm:hidden"></div>
+            <h3 id="modal-title" class="text-xl font-bold text-slate-800 mb-4">Tambah Transaksi</h3>
+            <form id="transaction-form" class="space-y-4">
+                <input type="hidden" id="tx-type" value="expense">
+                
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Nominal (Rp)</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-3.5 text-slate-400 font-medium">Rp</span>
+                        <input type="number" id="tx-amount" class="w-full bg-slate-50 border border-slate-200 focus:ring-2 focus:ring-pink-300 rounded-xl pl-12 pr-4 py-3 outline-none transition-all font-semibold" placeholder="0" required>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Buat apa tuh? (Catatan)</label>
+                    <input type="text" id="tx-note" class="w-full bg-slate-50 border border-slate-200 focus:ring-2 focus:ring-pink-300 rounded-xl px-4 py-3 outline-none transition-all" placeholder="Contoh: Beli seblak / Uang saku" required>
+                </div>
+                
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeModals()" class="flex-1 py-3 bg-slate-100 text-slate-600 rounded-xl font-semibold hover:bg-slate-200 transition">Batal</button>
+                    <button type="submit" class="flex-1 py-3 bg-slate-800 text-white rounded-xl font-semibold shadow-md hover:bg-slate-900 transition">Simpan</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Goals Modal -->
+        <div id="goal-modal" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 transform translate-y-full transition-transform duration-300 hidden">
+            <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-6 sm:hidden"></div>
+            <h3 class="text-xl font-bold text-slate-800 mb-4">Update Goals Diah 🎯</h3>
+            <form id="goal-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Nama Target</label>
+                    <input type="text" id="goal-name-input" class="w-full bg-slate-50 border border-slate-200 focus:ring-2 focus:ring-purple-300 rounded-xl px-4 py-3 outline-none transition-all" placeholder="Misal: Skincare, Nonton Konser" required>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Target Nominal (Rp)</label>
+                    <input type="number" id="goal-target-input" class="w-full bg-slate-50 border border-slate-200 focus:ring-2 focus:ring-purple-300 rounded-xl px-4 py-3 outline-none transition-all font-semibold" placeholder="0" required>
+                </div>
+                
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Uang Terkumpul Saat Ini (Rp)</label>
+                    <input type="number" id="goal-current-input" class="w-full bg-slate-50 border border-slate-200 focus:ring-2 focus:ring-purple-300 rounded-xl px-4 py-3 outline-none transition-all font-semibold" placeholder="0" required>
+                </div>
+                
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeModals()" class="flex-1 py-3 bg-slate-100 text-slate-600 rounded-xl font-semibold hover:bg-slate-200 transition">Batal</button>
+                    <button type="submit" class="flex-1 py-3 bg-slate-800 text-white rounded-xl font-semibold shadow-md hover:bg-slate-900 transition">Update Goal</button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed top-5 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white px-6 py-3 rounded-full shadow-lg font-medium text-sm transition-all duration-300 opacity-0 pointer-events-none z-50 flex items-center gap-2">
+        <i class="ph-fill ph-check-circle text-teal-400 text-lg"></i>
+        <span id="toast-msg">Berhasil!</span>
+    </div>
+
+    <script>
+        // --- DATA STATE (In-Memory) ---
+        // Catatan: Data ini sementara (single-session). Akan reset jika halaman direfresh.
+        let state = {
+            balance: 150000,
+            transactions: [
+                { id: 1, type: 'income', amount: 200000, note: 'Uang saku mingguan', date: new Date().toISOString() },
+                { id: 2, type: 'expense', amount: 50000, note: 'Beli kopi & pastry', date: new Date().toISOString() }
+            ],
+            tasks: [
+                { id: 1, text: 'Kerjain tugas kuliah/sekolah', done: false },
+                { id: 2, text: 'Workout / Yoga 15 menit', done: true },
+                { id: 3, text: 'Minum air putih 2 Liter', done: false }
+            ],
+            goal: {
+                name: 'Beli Skincare Impian ✨',
+                target: 500000,
+                current: 150000
+            }
+        };
+
+        // --- UTILS ---
+        const formatRp = (num) => {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num);
+        };
+
+        const formatDate = (isoString) => {
+            const options = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
+            return new Date(isoString).toLocaleDateString('id-ID', options);
+        };
+
+        const showToast = (msg) => {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2500);
+        };
+
+        // --- RENDER FUNCTIONS ---
+        const renderHeader = () => {
+            const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+            document.getElementById('current-date').innerText = new Date().toLocaleDateString('id-ID', options);
+        };
+
+        const renderFinance = () => {
+            document.getElementById('total-balance').innerText = formatRp(state.balance);
+            
+            // Render Goal
+            document.getElementById('goal-name').innerText = state.goal.name;
+            document.getElementById('goal-current').innerText = formatRp(state.goal.current);
+            document.getElementById('goal-target').innerText = `Target: ${formatRp(state.goal.target)}`;
+            
+            const percentage = Math.min((state.goal.current / state.goal.target) * 100, 100);
+            document.getElementById('goal-progress').style.width = `${percentage}%`;
+
+            // Render Transactions
+            const txList = document.getElementById('transaction-list');
+            txList.innerHTML = '';
+            
+            if (state.transactions.length === 0) {
+                txList.innerHTML = `<div class="text-center text-slate-400 py-4 text-sm">Belum ada jejak uang nih.</div>`;
+                return;
+            }
+
+            const sortedTx = [...state.transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            sortedTx.forEach(tx => {
+                const isIncome = tx.type === 'income';
+                const icon = isIncome ? 'ph-trend-up' : 'ph-trend-down';
+                const color = isIncome ? 'text-green-500 bg-green-50' : 'text-red-500 bg-red-50';
+                const amountPrefix = isIncome ? '+' : '-';
+
+                txList.innerHTML += `
+                    <div class="flex items-center justify-between p-3 bg-white/50 rounded-2xl hover:bg-white/80 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full ${color} flex items-center justify-center">
+                                <i class="ph ${icon} text-lg font-bold"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-slate-800">${tx.note}</p>
+                                <p class="text-xs text-slate-500">${formatDate(tx.date)}</p>
+                            </div>
+                        </div>
+                        <div class="text-sm font-bold ${isIncome ? 'text-green-600' : 'text-red-600'}">
+                            ${amountPrefix}${formatRp(tx.amount)}
+                        </div>
+                    </div>
+                `;
+            });
+        };
+
+        const renderTasks = () => {
+            const list = document.getElementById('task-list');
+            list.innerHTML = '';
+            
+            let completed = 0;
+            state.tasks.forEach(task => {
+                if (task.done) completed++;
+                
+                const textStyle = task.done ? 'line-through text-slate-400' : 'text-slate-700 font-medium';
+                const boxStyle = task.done ? 'bg-teal-400 border-teal-400 text-white' : 'border-slate-300 bg-white';
+                
+                list.innerHTML += `
+                    <li class="flex items-center justify-between group">
+                        <div class="flex items-center gap-3 cursor-pointer" onclick="toggleTask(${task.id})">
+                            <div class="w-5 h-5 rounded-md border-2 flex items-center justify-center transition-colors ${boxStyle}">
+                                ${task.done ? '<i class="ph ph-check text-xs font-bold"></i>' : ''}
+                            </div>
+                            <span class="text-sm transition-all ${textStyle}">${task.text}</span>
+                        </div>
+                        <button onclick="deleteTask(${task.id})" class="text-slate-300 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity p-1">
+                            <i class="ph-fill ph-trash"></i>
+                        </button>
+                    </li>
+                `;
+            });
+
+            document.getElementById('task-counter').innerText = `${completed}/${state.tasks.length} Selesai`;
+        };
+
+        // --- ACTIONS ---
+        const toggleTask = (id) => {
+            const task = state.tasks.find(t => t.id === id);
+            if (task) {
+                task.done = !task.done;
+                renderTasks();
+                if(task.done) showToast('Yeay! Task selesai 👏');
+            }
+        };
+
+        const deleteTask = (id) => {
+            state.tasks = state.tasks.filter(t => t.id !== id);
+            renderTasks();
+        };
+
+        document.getElementById('task-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('new-task');
+            if (!input.value.trim()) return;
+
+            state.tasks.push({
+                id: Date.now(),
+                text: input.value.trim(),
+                done: false
+            });
+            input.value = '';
+            renderTasks();
+            showToast('Quest baru ditambahkan!');
+        });
+
+        document.getElementById('transaction-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const type = document.getElementById('tx-type').value;
+            const amount = parseInt(document.getElementById('tx-amount').value);
+            const note = document.getElementById('tx-note').value.trim();
+
+            if (!amount || !note) return;
+
+            // Update balance
+            if (type === 'income') {
+                state.balance += amount;
+            } else {
+                state.balance -= amount;
+            }
+
+            // Add history
+            state.transactions.push({
+                id: Date.now(),
+                type,
+                amount,
+                note,
+                date: new Date().toISOString()
+            });
+
+            document.getElementById('tx-amount').value = '';
+            document.getElementById('tx-note').value = '';
+            closeModals();
+            renderFinance();
+            showToast(type === 'income' ? 'Asik, cuan masuk! 💸' : 'Pengeluaran dicatat 📝');
+        });
+
+        document.getElementById('goal-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.goal.name = document.getElementById('goal-name-input').value.trim();
+            state.goal.target = parseInt(document.getElementById('goal-target-input').value);
+            state.goal.current = parseInt(document.getElementById('goal-current-input').value);
+            
+            closeModals();
+            renderFinance();
+            showToast('Goals berhasil diupdate! Semangat nabung 💪');
+        });
+
+        // --- MODAL LOGIC ---
+        const overlay = document.getElementById('modal-overlay');
+        const txModal = document.getElementById('transaction-modal');
+        const goalModal = document.getElementById('goal-modal');
+
+        const openModal = (type) => {
+            overlay.classList.remove('hidden');
+            // setTimeout to allow display:block to apply before animating opacity
+            setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+
+            if (type === 'income' || type === 'expense') {
+                txModal.classList.remove('hidden');
+                setTimeout(() => txModal.classList.remove('translate-y-full'), 10);
+                
+                document.getElementById('tx-type').value = type;
+                document.getElementById('modal-title').innerText = type === 'income' ? 'Duit Masuk 🤑' : 'Duit Keluar 💸';
+                // Focus styling
+                const inputWrapper = document.getElementById('tx-amount').parentElement;
+                if(type === 'income') {
+                    document.getElementById('tx-amount').classList.replace('focus:ring-pink-300', 'focus:ring-green-300');
+                } else {
+                    document.getElementById('tx-amount').classList.replace('focus:ring-green-300', 'focus:ring-pink-300');
+                }
+            } else if (type === 'goal') {
+                goalModal.classList.remove('hidden');
+                setTimeout(() => goalModal.classList.remove('translate-y-full'), 10);
+                
+                // Pre-fill
+                document.getElementById('goal-name-input').value = state.goal.name;
+                document.getElementById('goal-target-input').value = state.goal.target;
+                document.getElementById('goal-current-input').value = state.goal.current;
+            }
+        };
+
+        const closeModals = () => {
+            overlay.classList.add('opacity-0');
+            txModal.classList.add('translate-y-full');
+            goalModal.classList.add('translate-y-full');
+            
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                txModal.classList.add('hidden');
+                goalModal.classList.add('hidden');
+            }, 300); // match transition duration
+        };
+
+        // Close modal when clicking outside
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) closeModals();
+        });
+
+        // --- INITIALIZE ---
+        window.onload = () => {
+            renderHeader();
+            renderFinance();
+            renderTasks();
+        };
+
+    </script>
+</body>
+</html>
